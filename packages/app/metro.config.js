@@ -65,8 +65,14 @@ function moduleBeforeMain(mainFields) {
  * requires inside a factory Metro cannot follow: `jsonc-parser` (reached through
  * `@eywaria-libs/common-utils`) failed the export with "Requiring unknown module ./impl/format".
  * Its `module` entry is plain ESM.
+ *
+ * Node's `crypto` is an empty module on a native platform, which has none. Metro resolves every `require` it
+ * sees, and `random-js` (reached through `@eywaria-libs/common-utils`) names `require("crypto")` inside its
+ * Node-only engine, which nothing here selects: the Android release bundle failed with "Unable to resolve module
+ * crypto" (measured 2026-12-14, eywaria-tpl-expo run 49284482621).
  */
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === 'crypto' && platform !== 'web') return { type: 'empty' };
   const resolving = { ...context, mainFields: moduleBeforeMain(context.mainFields) };
   try {
     return context.resolveRequest(resolving, moduleName, platform);
