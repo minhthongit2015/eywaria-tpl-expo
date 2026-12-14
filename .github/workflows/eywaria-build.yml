@@ -60,6 +60,7 @@ jobs:
       platforms: ${{ steps.read.outputs.platforms }}
       steam: ${{ steps.read.outputs.steam }}
       android_signing: ${{ steps.read.outputs.android_signing }}
+      apps_script_push: ${{ steps.read.outputs.apps_script_push }}
     steps:
       - id: read
         name: Read what was asked for
@@ -92,6 +93,7 @@ jobs:
             AVAILABLE="$found"
           fi
           steam=false
+          apps_script_push=true
           wanted=
           IFS=', ' read -ra asked <<< "$ASKED"
           for each in "${asked[@]}"; do
@@ -104,10 +106,6 @@ jobs:
               echo "::error::This app has no build for \"$each\". It has: $AVAILABLE."
               exit 1
             fi
-            if [ "$each" = ios ] && [ "$HAS_IOS_SIGNING" != true ]; then
-              echo "::warning::iOS is left out: it needs the repository secrets IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD and IOS_PROVISIONING_PROFILE_BASE64."
-              continue
-            fi
             platforms="$platforms$each,"
           done
           if [ "$platforms" = , ]; then
@@ -118,10 +116,11 @@ jobs:
             echo "platforms=$platforms"
             echo "steam=$steam"
             echo "android_signing=$HAS_ANDROID_SIGNING"
+            echo "apps_script_push=$apps_script_push"
           } >> "$GITHUB_OUTPUT"
 
   android:
-    name: Build for Android with EAS
+    name: Build for Android
     needs: request
     if: ${{ contains(needs.request.outputs.platforms, ',android,') }}
     runs-on: ubuntu-latest
@@ -152,9 +151,12 @@ jobs:
           git config --global core.longpaths true
           git config --global url."https://x-access-token:$TOKEN@github.com/".insteadOf "https://github.com/"
           node scripts/ci.cjs rebuild $EYWARIA_KEEP
+      # On Windows the standalone pnpm is an executable (pnpm.exe), which a script's execFileSync("pnpm") finds; the
+      # npm-installed one is pnpm.cmd, which only a shell finds (spawnSync pnpm ENOENT in drop-absent-links, run 49276373695).
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: container/package.json
+          standalone: ${{ runner.os == 'Windows' }}
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -180,21 +182,10 @@ jobs:
       - name: Type declarations of the workspace libraries
         working-directory: container
         run: node scripts/ci.cjs declarations --for "$EYWARIA_MEMBER"
-      - name: Build with EAS
+      - name: Build
         working-directory: ${{ env.EYWARIA_APP }}/packages/app
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EAS builds this Expo app, and the repository has no EXPO_TOKEN secret. Add an access token of the Expo account (expo.dev, Access tokens) as EXPO_TOKEN and run again."
-            exit 1
-          fi
-          [ -f eas.json ] || echo '{"build":{"production":{}}}' > eas.json
-          grep -q '"projectId"' app.json 2>/dev/null || npx --yes eas-cli@latest init --non-interactive --force
-          npx --yes eas-cli@latest build --platform android --profile production --non-interactive --wait --json > "$RUNNER_TEMP/eas.json"
-          url="$(node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(build.artifacts.buildUrl)' "$RUNNER_TEMP/eas.json")"
-          curl --fail --silent --show-error --location "$url" --output "$RUNNER_TEMP/app.aab"
-      - name: Collect the app
         run: |
           take() {
             if [ ! -f "$4" ]; then
@@ -204,6 +195,20 @@ jobs:
             mkdir -p "$FILES/$1/$2"
             cp "$4" "$FILES/$1/$2/$3"
           }
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::The repository has no EXPO_TOKEN secret, so EAS does not build this app: it is built here as an APK to try, signed with the debug key. Add an access token of the Expo account (expo.dev, Access tokens) as EXPO_TOKEN for the bundle Google Play takes."
+            pnpm exec expo prebuild --platform android --no-install
+            cd android
+            chmod +x gradlew
+            JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon assembleRelease
+            take android apk "eywaria-tpl-expo-$VERSION-android-debug.apk" app/build/outputs/apk/release/app-release.apk
+            exit 0
+          fi
+          [ -f eas.json ] || echo '{"build":{"production":{}}}' > eas.json
+          grep -q '"projectId"' app.json 2>/dev/null || npx --yes eas-cli@latest init --non-interactive --force
+          npx --yes eas-cli@latest build --platform android --profile production --non-interactive --wait --json > "$RUNNER_TEMP/eas.json"
+          url="$(node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(build.artifacts.buildUrl)' "$RUNNER_TEMP/eas.json")"
+          curl --fail --silent --show-error --location "$url" --output "$RUNNER_TEMP/app.aab"
           take android aab "eywaria-tpl-expo-$VERSION-android.aab" "$RUNNER_TEMP/app.aab"
       - uses: actions/upload-artifact@v7
         with:
@@ -214,7 +219,7 @@ jobs:
           retention-days: 1
 
   ios:
-    name: Build for iOS with EAS
+    name: Build for iOS
     needs: request
     if: ${{ contains(needs.request.outputs.platforms, ',ios,') }}
     runs-on: ubuntu-latest
@@ -245,9 +250,12 @@ jobs:
           git config --global core.longpaths true
           git config --global url."https://x-access-token:$TOKEN@github.com/".insteadOf "https://github.com/"
           node scripts/ci.cjs rebuild $EYWARIA_KEEP
+      # On Windows the standalone pnpm is an executable (pnpm.exe), which a script's execFileSync("pnpm") finds; the
+      # npm-installed one is pnpm.cmd, which only a shell finds (spawnSync pnpm ENOENT in drop-absent-links, run 49276373695).
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: container/package.json
+          standalone: ${{ runner.os == 'Windows' }}
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -273,21 +281,10 @@ jobs:
       - name: Type declarations of the workspace libraries
         working-directory: container
         run: node scripts/ci.cjs declarations --for "$EYWARIA_MEMBER"
-      - name: Build with EAS
+      - name: Build
         working-directory: ${{ env.EYWARIA_APP }}/packages/app
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EAS builds this Expo app, and the repository has no EXPO_TOKEN secret. Add an access token of the Expo account (expo.dev, Access tokens) as EXPO_TOKEN and run again."
-            exit 1
-          fi
-          [ -f eas.json ] || echo '{"build":{"production":{}}}' > eas.json
-          grep -q '"projectId"' app.json 2>/dev/null || npx --yes eas-cli@latest init --non-interactive --force
-          npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --wait --json > "$RUNNER_TEMP/eas.json"
-          url="$(node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(build.artifacts.buildUrl)' "$RUNNER_TEMP/eas.json")"
-          curl --fail --silent --show-error --location "$url" --output "$RUNNER_TEMP/app.ipa"
-      - name: Collect the app
         run: |
           take() {
             if [ ! -f "$4" ]; then
@@ -297,6 +294,15 @@ jobs:
             mkdir -p "$FILES/$1/$2"
             cp "$4" "$FILES/$1/$2/$3"
           }
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EAS builds this Expo app, and the repository has no EXPO_TOKEN secret. Add an access token of the Expo account (expo.dev, Access tokens) as EXPO_TOKEN and run again."
+            exit 1
+          fi
+          [ -f eas.json ] || echo '{"build":{"production":{}}}' > eas.json
+          grep -q '"projectId"' app.json 2>/dev/null || npx --yes eas-cli@latest init --non-interactive --force
+          npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --wait --json > "$RUNNER_TEMP/eas.json"
+          url="$(node -e 'const [build] = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(build.artifacts.buildUrl)' "$RUNNER_TEMP/eas.json")"
+          curl --fail --silent --show-error --location "$url" --output "$RUNNER_TEMP/app.ipa"
           take ios ipa "eywaria-tpl-expo-$VERSION-ios.ipa" "$RUNNER_TEMP/app.ipa"
       - uses: actions/upload-artifact@v7
         with:
