@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ACCOUNT_APP_CHECKING",
+    "text": "Checking your account…",
+    "facts": [
+      {
+        "claim": "The check runs at launch when an account is required",
+        "source": "packages/app/src/account/mount/AccountSessionCheck.tsx",
+        "contains": "checkSession"
+      }
+    ]
+  },
+  {
+    "id": "ACCOUNT_APP_UNREACHABLE",
+    "text": "We cannot reach the server. Try again when you are connected.",
+    "facts": [
+      {
+        "claim": "An unreachable server is not read as a signed-out account",
+        "source": "packages/app/src/account/mount/accountGateOf.ts",
+        "contains": "unreachable"
+      }
+    ]
+  },
+  {
+    "id": "ACCOUNT_APP_UNAVAILABLE",
+    "text": "Accounts are not available right now. The rest of the app works as usual.",
+    "facts": [
+      {
+        "claim": "A failure to open the accounts leaves the screens working",
+        "source": "packages/app/src/account/state/NativeAccountsProvider.tsx",
+        "contains": "failed"
+      }
+    ]
+  },
+  { "id": "ACCOUNT_APP_RETRY", "text": "Try again", "facts": [] },
+  { "id": "ACCOUNT_APP_SIGN_IN", "text": "Sign in", "facts": [] },
+  { "id": "ACCOUNT_APP_ACCOUNT_REGION", "text": "Account", "facts": [] },
+  { "id": "ACCOUNT_MENU_CLOSE", "text": "Close", "facts": [] },
+  { "id": "ACCOUNT_PROFILE_SIGNED_OUT", "text": "Sign in to see your profile.", "facts": [] },
+  { "id": "ACCOUNT_SIGN_IN_IDENTIFIER", "text": "Email address or account name", "facts": [] },
+  {
+    "id": "ACCOUNT_SIGN_IN_IDENTIFIER_EMPTY",
+    "text": "Enter your email address or account name.",
+    "facts": []
+  },
+  {
+    "id": "ACCOUNT_SIGN_IN_SUBTITLE",
+    "text": "Use your email address or account name, and your password.",
+    "facts": []
+  },
+  {
+    "id": "ACCOUNT_SIGN_IN_FAILED",
+    "text": "We could not sign you in. Check your email address or account name, and your password.",
+    "facts": []
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    // Eywaria workspace packages resolve to raw `src/*.ts`, so this project also
+    // type-checks their sources. Two settings exist for that and nothing else:
+    // `allowImportingTsExtensions` (they spell some imports with `.ts`) and DOM in
+    // `lib` (their client and transport code is written against web types).
+    // Dropping either fails inside `@eywaria/*`, not in this app's own code.
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": []
+  }
+}

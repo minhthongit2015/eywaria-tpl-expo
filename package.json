@@ -1,0 +1,29 @@
+{
+  "name": "@eywarians/eywaria-tpl-expo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @eywaria-tpl-expo/app dev",
+    "android": "pnpm --filter @eywaria-tpl-expo/app android",
+    "ios": "pnpm --filter @eywaria-tpl-expo/app ios",
+    "web": "pnpm --filter @eywaria-tpl-expo/app web",
+    "build": "pnpm --filter \"@eywaria-tpl-expo/*\" -r build",
+    "test": "pnpm --filter @eywaria-tpl-expo/test test",
+    "typecheck": "pnpm --filter \"@eywaria-tpl-expo/*\" -r typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "eslint": "10.4.0",
+    "eslint-config-expo": "57.0.0",
+    "eslint-config-prettier": "10.1.8",
+    "prettier": "3.8.3",
+    "typescript": "6.0.3"
+  }
+}

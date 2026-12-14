@@ -1,0 +1,40 @@
+{
+  "$schema": "../../eywaria/packages/system/cli/registry-cli/schema/eywaria.registration.schema.json",
+  "schemaVersion": 1,
+  "eywarians": [
+    {
+      "eywarianId": "eywaria-tpl-expo",
+      "displayName": "Cross-platform app",
+      "kind": "app",
+      "definitions": ["packages/eywarian/src"],
+      "users": "owner-reach",
+      "origins": ["http://localhost:8081", "http://127.0.0.1:8081"]
+    }
+  ],
+  "apps": [
+    {
+      "id": "eywaria-tpl-expo-android",
+      "name": "Cross-platform app for Android",
+      "kind": "android-app",
+      "path": "packages/app",
+      "eywarian": "eywaria-tpl-expo",
+      "channels": ["play-store"],
+      "build": {
+        "command": "pnpm build",
+        "output": "dist"
+      }
+    },
+    {
+      "id": "eywaria-tpl-expo-ios",
+      "name": "Cross-platform app for iOS",
+      "kind": "ios-app",
+      "path": "packages/app",
+      "eywarian": "eywaria-tpl-expo",
+      "channels": ["app-store"],
+      "build": {
+        "command": "pnpm build",
+        "output": "dist"
+      }
+    }
+  ]
+}

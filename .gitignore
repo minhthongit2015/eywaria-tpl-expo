@@ -1,0 +1,33 @@
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+/ios
+/android
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+*.log
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# Agents' commit intents: read and deleted by the commit step, never committed (pandora technical-docs/commit-intents.md)
+.commit-intents/

@@ -1,0 +1,64 @@
+{
+  "name": "@eywaria-tpl-expo/app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Expo Router entry: navigation, screens, the app-local UI kit, and Eywaria registration",
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build": "expo export",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eywaria-tpl-expo/client": "workspace:*",
+    "@eywaria-tpl-expo/core": "workspace:*",
+    "@eywaria-tpl-expo/eywarian": "workspace:*",
+    "@eywaria/authentication-core": "workspace:*",
+    "@eywaria/eywaria-client": "workspace:*",
+    "@eywaria/eywaria-client-core": "workspace:*",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~57.0.1",
+    "expo-constants": "~57.0.2",
+    "expo-linking": "~57.0.1",
+    "expo-router": "~57.0.2",
+    "expo-splash-screen": "~57.0.2",
+    "expo-status-bar": "~57.0.0",
+    "expo-system-ui": "~57.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.0",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.0",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.25.2",
+    "react-native-web": "^0.21.2",
+    "react-native-worklets": "0.10.0"
+  },
+  "devDependencies": {
+    "@babel/plugin-transform-typescript": "^7.28.0",
+    "@react-native/assets-registry": "0.86.0",
+    "@types/react": "~19.2.17",
+    "typescript": "6.0.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/ui/index.ts",
+      "import": "./src/ui/index.ts",
+      "default": "./src/ui/index.ts"
+    },
+    "./ui": {
+      "types": "./src/ui/index.ts",
+      "import": "./src/ui/index.ts",
+      "default": "./src/ui/index.ts"
+    },
+    "./account/*": {
+      "types": "./src/account/*.ts",
+      "import": "./src/account/*.ts",
+      "default": "./src/account/*.ts"
+    }
+  }
+}

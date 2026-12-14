@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "package": "packages/app",
+      "disposition": "optional",
+      "basis": "local-only",
+      "reason": "Every screen of this template works with no account and no server, so the account entry is a button in the header and never a gate: the eight account screens (sign in, register, forgot and reset password, verify email, confirm email change, profile, provider return), several accounts at once and the account menu (switch, add, profile, sign out, sign out of all) are mounted by NativeAccountApp with sessionRequired={false}, and none of them waits for the server. A mailed link returns to the Expo web target (a registered origin, port 8081; EXPO_PUBLIC_EYWARIA_ACCOUNT_RETURN_ORIGIN on a device), so a person on a device signs in with a password there and finishes the mailed-link pages in the browser delivery; sign-in with an outside provider is offered on the web target only, because its return page opens on the default account.",
+      "resumptionStore": "unsupplied-secure-store",
+      "resumptionReason": "A device has no session cookie, so the app passes the shell's own store (secureStoreOfShell, which should sit over the iOS Keychain and the Android Keystore, never AsyncStorage: the credential is a bearer secret good for days). The template declares no secure-storage module, because it is a native module that a check running no device cannot prove. Until the app supplies it the seam throws NoSecureStoreSuppliedError and nothing is kept, so a relaunch asks for the password as before. The Expo web target needs none: it has the session cookie."
+    }
+  ]
+}
